@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Adurite shop</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #0c0c0c 0%, #16213e 40%, #0f3460 80%);
+            background-size: 200% 200%;
+            animation: moveGalaxy 20s ease-in-out infinite;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @keyframes moveGalaxy {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        nav {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #1a1a2e, #0f3460);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(255,255,255,0.1);
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #0f3460, #16213e);
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* === NOM UTILISATEUR === */
+        #username-display {
+            font-weight: bold;
+            color: #ff3b3b;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7), 0 0 20px rgba(255, 0, 0, 0.5);
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        /* === MENU PROFIL === */
+        .profile-menu {
+            position: absolute;
+            top: 50px;
+            right: 10px;
+            background: rgba(20,30,60,0.9);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 10px;
+            display: none;
+            box-shadow: 0 0 15px rgba(0,200,255,0.4);
+        }
+
+        .profile-menu button {
+            width: 100%;
+        }
+
+        /* === MODALES === */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(5px);
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal.hide .modal-content {
+            animation: fadeOutZoom 0.3s ease forwards;
+        }
+
+        .modal-content {
+            background: rgba(20, 30, 60, 0.9);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0, 204, 255, 0.4);
+            padding: 35px 25px;
+            width: 320px;
+            text-align: center;
+            animation: fadeInZoom 0.3s ease;
+        }
+
+        .modal-content input {
+            width: 85%;
+            padding: 10px 35px 10px 10px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .password-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .toggle-password:hover {
+            color: #00c8ff;
+        }
+
+        @keyframes fadeInZoom {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes fadeOutZoom {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.8); }
+        }
+
+        img.logo {
+            position: absolute;
+            top: 20px;
+            left: 50px;
+            width: 150px;
+            filter: drop-shadow(0 0 10px rgba(0,200,255,0.5));
+        }
+
+        img.profile-photo {
+            position: absolute;
+            top: 100px;
+            left: 50px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            filter: drop-shadow(0 0 5px rgba(0,200,255,0.5));
+        }
+
+        .profile-container {
+            position: absolute;
+            top: 130px;
+            left: 180px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-name {
+            color: white;
+            font-weight: bold;
+            font-size: 32px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-logo {
+            width: 40px;
+            height: 40px;
+            filter: sepia(1) hue-rotate(180deg) saturate(5) drop-shadow(0 0 5px rgba(0,200,255,0.5)) brightness(0) invert(1);
+            cursor: pointer;
+        }
+
+        .tooltip {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+            color: #00c8ff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 10;
+            text-shadow: 0 0 10px rgba(0, 200, 255, 0.7);
+        }
+
+        .logo-wrapper:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .verified-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .verified-badge {
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(0 0 5px rgba(0,200,255,0.5));
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .verified-tooltip {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+            color: #00c8ff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 10;
+            text-shadow: 0 0 10px rgba(0, 200, 255, 0.7);
+        }
+
+        .verified-wrapper:hover .verified-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* === NOTIFICATION SUCCESS === */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: rgba(0, 255, 100, 0.1);
+            border: 1px solid rgba(0,255,100,0.4);
+            color: #00ff88;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,255,100,0.3);
+            font-weight: 600;
+            opacity: 0;
+            animation: toastIn 0.5s ease forwards, toastOut 0.5s ease 2.5s forwards;
+            z-index: 200;
+        }
+
+        /* === NOTIFICATION ERROR === */
+        .error-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: rgba(255, 100, 100, 0.1);
+            border: 1px solid rgba(255,100,100,0.4);
+            color: #ff6464;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(255,100,100,0.3);
+            font-weight: 600;
+            opacity: 0;
+            animation: toastIn 0.5s ease forwards, toastOut 0.5s ease 2.5s forwards;
+            z-index: 200;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(0.9); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+        }
+
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(0.9); }
+        }
+
+        /* === POINT VERT D'ACTIVITÉ === */
+        #active-indicator {
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            width: 8px;
+            height: 8px;
+            background-color: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #00ff88, 0 0 15px rgba(0,255,136,0.6);
+            display: none;
+            animation: pulseActive 1.5s infinite;
+        }
+
+        @keyframes pulseActive {
+            0% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.3); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+
+        /* === MENU CENTRAL === */
+        .center-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20,30,60,0.8);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 0 25px rgba(0, 204, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .center-menu:hover {
+            background: rgba(20,30,60,0.9);
+            box-shadow: 0 0 35px rgba(0, 204, 255, 0.6);
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        /* === LOADING SPINNER === */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #00c8ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .center-menu img {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            filter: drop-shadow(0 0 10px rgba(0,200,255,0.5));
+        }
+
+        .center-menu .text-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .center-menu .text-row span {
+            color: #ff3b3b;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+
+        .center-menu .value-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .center-menu .value-row span {
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .center-menu .item-name {
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            margin: 15px 0 10px 0;
+            text-align: center;
+        }
+
+        /* === PAYMENT MODAL === */
+        .payment-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .payment-btn {
+            background: linear-gradient(45deg, #1a1a2e, #0f3460);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(255,255,255,0.1);
+        }
+
+        .payment-btn:hover {
+            background: linear-gradient(45deg, #0f3460, #16213e);
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #00c8ff, #0099cc);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(45deg, #0099cc, #0077aa);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <img src="https://s3-eu-west-1.amazonaws.com/tpd/logos/61670701d22652001e3e8a9b/0x0.png" alt="Logo" class="logo">
+    <img src="https://i.pinimg.com/736x/92/6f/2d/926f2da1c0f8677eca6ef92ca6a00ebd.jpg" alt="Profile Photo" class="profile-photo">
+    <div class="profile-container">
+        <span class="profile-name">Suzuyaxx00</span>
+        <div class="logo-wrapper">
+            <img src="https://cdn-icons-png.flaticon.com/512/910/910728.png" alt="Logo" class="profile-logo">
+            <span class="tooltip">premium</span>
+        </div>
+        <div class="verified-wrapper">
+            <img src="../../Downloads/verified-badge-removebg-preview.png" alt="Verified Badge" class="verified-badge">
+            <span class="verified-tooltip">TOP SELLER</span>
+        </div>
+    </div>
+    <div class="center-menu">
+        <img src="https://adurite.com/_next/image?url=https%3A%2F%2Fimages.adurite.com%2Fimages%3FassetId%3D1744060292%26width%3D420%26height%3D420%26format%3DPng&w=128&q=75" alt="Center Image">
+        <div class="item-name" id="item-name">Poisoned Horns</div>
+        <div class="text-row">
+            <span>RAP</span>
+            <span>PRICE</span>
+        </div>
+        <div class="value-row">
+            <span>1.7M</span>
+            <span>$700</span>
+        </div>
+    </div>
+    <nav>
+        <span id="username-display" class="hidden"></span>
+        <button id="login-btn" class="hidden">Se connecter</button>
+        <button id="signup-btn" class="hidden">S'inscrire</button>
+        <button id="profile-btn" style="position: relative;">
+            <img src="https://cdn.pixabay.com/animation/2023/06/13/15/13/15-13-11-358_512.gif" alt="Profil" style="width: 20px; height: 20px; vertical-align: middle;">
+            <span id="active-indicator"></span>
+        </button>
+        <button onclick="window.open('https://discord.com/invite/adu', '_blank')">
+            <img src="https://static.vecteezy.com/system/resources/previews/018/930/500/non_2x/discord-logo-discord-icon-transparent-free-png.png" alt="Discord" style="width: 20px; height: 20px; vertical-align: middle;">
+        </button>
+    </nav>
+    <div class="profile-menu" id="profile-menu">
+        <button id="logout-btn">Se déconnecter</button>
+    </div>
+    <!-- === MODALE CONNEXION === -->
+    <div id="login-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>Connexion</h2>
+            <input type="text" id="login-username" placeholder="Nom d'utilisateur" maxlength="15">
+            <div class="password-container">
+                <input type="password" placeholder="Mot de passe" id="login-password" maxlength="15">
+                <span class="toggle-password" data-target="login-password">👁️</span>
+            </div>
+            <button id="confirm-login">Se connecter</button>
+            <button id="close-login">Fermer</button>
+        </div>
+    </div>
+    <!-- === MODALE INSCRIPTION === -->
+    <div id="signup-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>Inscription</h2>
+            <input type="text" id="signup-username" placeholder="Nom d'utilisateur" maxlength="15">
+            <div class="password-container">
+                <input type="password" placeholder="Mot de passe" id="signup-password" maxlength="15">
+                <span class="toggle-password" data-target="signup-password">👁️</span>
+            </div>
+            <button id="confirm-signup">S'inscrire</button>
+            <button id="close-signup">Fermer</button>
+        </div>
+    </div>
+    <!-- === MODALE ROBLOX NAME === -->
+    <div id="roblox-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>Entrer votre nom Roblox</h2>
+            <input type="text" id="roblox-name" placeholder="Nom Roblox" maxlength="20">
+            <button id="confirm-roblox">Confirmer</button>
+            <button id="close-roblox">Fermer</button>
+        </div>
+    </div>
+    <!-- === MODALE LOADING === -->
+    <div id="loading-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>Chargement...</h2>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+    <!-- === MODALE SUCCESS === -->
+    <div id="success-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>🎉 Succès !</h2>
+            <p>Votre commande a été traitée avec succès.</p>
+            <button id="close-success">Fermer</button>
+        </div>
+    </div>
+    <!-- === MODALE CONFIRMATION ROBLOX === -->
+    <div id="confirm-roblox-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>Confirmation</h2>
+            <p>Est-ce bien votre compte Roblox ?</p>
+            <p id="roblox-display-name"></p>
+            <button id="confirm-yes">Oui</button>
+            <button id="confirm-no">Non</button>
+        </div>
+    </div>
+    <!-- === MODALE PAIEMENT === -->
+    <div id="payment-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>Paiement</h2>
+            <img src="https://adurite.com/_next/image?url=https%3A%2F%2Fimages.adurite.com%2Fimages%3FassetId%3D1744060292%26width%3D420%26height%3D420%26format%3DPng&w=128&q=75" alt="Poisoned Horns" style="width: 150px; height: 150px; border-radius: 10px; margin: 10px auto; display: block;">
+            <div class="item-name" style="text-align: center; margin: 10px 0;">Poisoned Horns</div>
+            <div class="value-row" style="text-align: center; margin: 10px 0;">
+                <span>$700</span>
+            </div>
+            <div class="payment-options">
+                <button id="paypal-btn" class="payment-btn">
+                    <img src="https://www.paypalobjects.com/webstatic/en_US/i/buttons/PP_logo_h_150x38.png" alt="PayPal" style="height: 30px;">
+                </button>
+                <button id="bitcoin-btn" class="payment-btn">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Bitcoin.svg/1200px-Bitcoin.svg.png" alt="Bitcoin" style="height: 30px;">
+                </button>
+            </div>
+            <button id="close-payment">Fermer</button>
+        </div>
+    </div>
+    <!-- === MODALE BITCOIN === -->
+    <div id="bitcoin-modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h2>Paiement Bitcoin</h2>
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJsAAACbCAAAAABQCrZQAAABsklEQVR42u3bSY7DMAwFUd//0smyG4GG+rI1GCitMjjyy4KQRNLX59xxadO23Hb1R+m6n8/+3pa++HdPejdt2vbY6vHSn789C73u989p07bRRu9ZCsJ2xBbv3rybNm3n2krfUhadT5u2d9nab6v/QZu219g6O6r+4lO9bvbeUpu2x2z0XP/Mqzk5B23abtpwBra2dQOn/tm5aG3anrDlu6yqbTBEs/VUm7ZZthxIzzd0qs6apU3bShtYlSIqWLNwnGrTtshGgwtMHQVmZ9HTpm257U79gqa8okSXNm3bbVH80QIICH68t9SmbaotqmnQfsA8Z6ZN23YbiD+Q1MrbqToTaNO23BYdSsBO7s7PtGk7zRbV/KI1q71RJDkHbdpm2e7ke2lLVNRYpU3bGbaoFXDwyQvSlqhN23Jb9MwErX9Hg+zftGmbbxvsG4wepqBZsYd6aLVpG7JF/eQPlgC1aTvSBs7h4DN68AGpY23adtpoXA3+LKuYa9N2rK3dATJIqOfRtGl7iy06yA8clbRp22jL9295oQQXRbRp22MbPNeDNnSwncO1D23aptrOHNq0rRxfyh9fbppQf6IAAAAASUVORK5CYII=" alt="Bitcoin QR Code" style="width: 200px; height: 200px; margin: 10px auto; display: block;">
+            <p style="text-align: center; color: white; font-size: 14px; margin: 10px 0;">Adresse Bitcoin:</p>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin: 10px 0;">
+                <p style="color: #00c8ff; font-size: 12px; word-break: break-all;">bc1quyc4et73llf6vepf0rlmtkp6lll3fvkl3hr4lc</p>
+                <button id="copy-bitcoin" class="copy-btn">Copier</button>
+            </div>
+            <button id="close-bitcoin">Fermer</button>
+        </div>
+    </div>
+    <script>
+        const profileBtn = document.getElementById('profile-btn');
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const usernameDisplay = document.getElementById('username-display');
+        const profileMenu = document.getElementById('profile-menu');
+        const logoutBtn = document.getElementById('logout-btn');
+        const activeIndicator = document.getElementById('active-indicator');
+        const loginModal = document.getElementById('login-modal');
+        const signupModal = document.getElementById('signup-modal');
+        const closeLogin = document.getElementById('close-login');
+        const closeSignup = document.getElementById('close-signup');
+        const confirmSignup = document.getElementById('confirm-signup');
+        const confirmLogin = document.getElementById('confirm-login');
+        const toggles = document.querySelectorAll('.toggle-password');
+        const robloxModal = document.getElementById('roblox-modal');
+        const closeRoblox = document.getElementById('close-roblox');
+        const confirmRoblox = document.getElementById('confirm-roblox');
+        const itemName = document.getElementById('item-name');
+        const loadingModal = document.getElementById('loading-modal');
+        const successModal = document.getElementById('success-modal');
+        const closeSuccess = document.getElementById('close-success');
+        const confirmRobloxModal = document.getElementById('confirm-roblox-modal');
+        const confirmYes = document.getElementById('confirm-yes');
+        const confirmNo = document.getElementById('confirm-no');
+        const robloxDisplayName = document.getElementById('roblox-display-name');
+        const paymentModal = document.getElementById('payment-modal');
+        const closePayment = document.getElementById('close-payment');
+        const paypalBtn = document.getElementById('paypal-btn');
+        const bitcoinBtn = document.getElementById('bitcoin-btn');
+        const bitcoinModal = document.getElementById('bitcoin-modal');
+        const closeBitcoin = document.getElementById('close-bitcoin');
+        const copyBitcoin = document.getElementById('copy-bitcoin');
+
+        let visible = false;
+        let loggedIn = false;
+        const ANIM_DURATION = 300;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        // Vérifie si un utilisateur est déjà connecté
+        const savedUser = localStorage.getItem('loggedUser');
+        if (savedUser) {
+            loggedIn = true;
+            usernameDisplay.textContent = savedUser;
+            usernameDisplay.classList.remove('hidden');
+            activeIndicator.style.display = "block";
+        }
+
+        // Toast de succès
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Toast d'erreur
+        function showErrorToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'error-toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Bouton profil
+        profileBtn.addEventListener('click', () => {
+            if (loggedIn) {
+                profileMenu.style.display = profileMenu.style.display === 'block' ? 'none' : 'block';
+                return;
+            }
+            visible = !visible;
+            loginBtn.classList.toggle('hidden', !visible);
+            signupBtn.classList.toggle('hidden', !visible);
+        });
+
+        // Modales
+        function openModal(modal) {
+            modal.classList.remove('hide');
+            requestAnimationFrame(() => modal.classList.add('show'));
+        }
+
+        function closeModal(modal) {
+            modal.classList.add('hide');
+            setTimeout(() => modal.classList.remove('show', 'hide'), ANIM_DURATION);
+        }
+
+        loginBtn.onclick = () => openModal(loginModal);
+        signupBtn.onclick = () => openModal(signupModal);
+        closeLogin.onclick = () => closeModal(loginModal);
+        closeSignup.onclick = () => closeModal(signupModal);
+
+        // Roblox modal
+        const centerMenu = document.querySelector('.center-menu');
+        centerMenu.onclick = () => openModal(robloxModal);
+        closeRoblox.onclick = () => closeModal(robloxModal);
+
+        [loginModal, signupModal, robloxModal, successModal, confirmRobloxModal, paymentModal, bitcoinModal].forEach(m => m.addEventListener('click', e => {
+            if (e.target === m) closeModal(m);
+        }));
+
+        // Voir / cacher mot de passe
+        toggles.forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const input = document.getElementById(toggle.dataset.target);
+                input.type = input.type === 'password' ? 'text' : 'password';
+                toggle.textContent = input.type === 'password' ? '👁️' : '🙈';
+            });
+        });
+
+        // Inscription
+        confirmSignup.addEventListener('click', () => {
+            const name = document.getElementById('signup-username').value.trim();
+            const pass = document.getElementById('signup-password').value.trim();
+            if (!name || !pass) return alert("Veuillez remplir tous les champs !");
+            if (name.length > 15) return alert("Le nom d'utilisateur ne peut pas dépasser 15 caractères !");
+            if (pass.length > 15) return alert("Le mot de passe ne peut pas dépasser 15 caractères !");
+            if (users.some(u => u.username === name)) return alert("Ce nom d'utilisateur existe déjà !");
+            users.push({ username: name, password: pass });
+            localStorage.setItem('users', JSON.stringify(users));
+            showToast("✅ Inscription réussie !");
+            closeModal(signupModal);
+        });
+
+        // Connexion
+        confirmLogin.addEventListener('click', () => {
+            const name = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+            if (!name || !pass) return showErrorToast("Veuillez remplir tous les champs !");
+            const user = users.find(u => u.username === name && u.password === pass);
+            if (!user) return showErrorToast("Nom d'utilisateur ou mot de passe incorrect !");
+            usernameDisplay.textContent = user.username;
+            usernameDisplay.classList.remove('hidden');
+            loggedIn = true;
+            localStorage.setItem('loggedUser', user.username);
+            activeIndicator.style.display = "block";
+            loginBtn.classList.add('hidden');
+            signupBtn.classList.add('hidden');
+            showToast("🌟 Connexion réussie !");
+            closeModal(loginModal);
+        });
+
+        // Déconnexion
+        logoutBtn.addEventListener('click', () => {
+            loggedIn = false;
+            usernameDisplay.classList.add('hidden');
+            profileMenu.style.display = 'none';
+            loginBtn.classList.add('hidden');
+            signupBtn.classList.add('hidden');
+            activeIndicator.style.display = "none";
+            localStorage.removeItem('loggedUser');
+            visible = false;
+        });
+
+        // Roblox confirmation
+        confirmRoblox.addEventListener('click', () => {
+            const robloxName = document.getElementById('roblox-name').value.trim();
+            if (!robloxName) return showErrorToast("Veuillez entrer votre nom Roblox !");
+            robloxDisplayName.textContent = robloxName;
+            closeModal(robloxModal);
+            openModal(loadingModal);
+            setTimeout(() => {
+                closeModal(loadingModal);
+                openModal(confirmRobloxModal);
+            }, 3000);
+        });
+
+        closeSuccess.onclick = () => closeModal(successModal);
+
+        // Confirmation Roblox account
+        confirmYes.addEventListener('click', () => {
+            closeModal(confirmRobloxModal);
+            openModal(paymentModal);
+        });
+
+        confirmNo.addEventListener('click', () => {
+            closeModal(confirmRobloxModal);
+            openModal(robloxModal);
+        });
+
+        closePayment.onclick = () => closeModal(paymentModal);
+
+        // Payment buttons
+        paypalBtn.addEventListener('click', () => {
+            window.open('https://paypal.me/Psychoback', '_blank');
+        });
+
+        bitcoinBtn.addEventListener('click', () => {
+            closeModal(paymentModal);
+            openModal(bitcoinModal);
+        });
+
+        closeBitcoin.onclick = () => closeModal(bitcoinModal);
+
+        copyBitcoin.addEventListener('click', () => {
+            navigator.clipboard.writeText('bc1quyc4et73llf6vepf0rlmtkp6lll3fvkl3hr4lc').then(() => {
+                showToast("✅ Adresse copiée !");
+            }).catch(err => {
+                showErrorToast("❌ Erreur lors de la copie");
+            });
+        });
+    </script>
+</body>
+</html>
